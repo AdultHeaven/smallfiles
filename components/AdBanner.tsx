@@ -7,7 +7,7 @@ export default function AdBanner() {
 
   useEffect(() => {
     if (!containerRef.current) return;
-    
+
     // Clear container to avoid duplicate scripts on re-render
     containerRef.current.innerHTML = '';
 
@@ -26,16 +26,17 @@ export default function AdBanner() {
 
     // Directly assign atOptions to top window context for full popunder support
     (window as any).atOptions = {
-      'key' : '1c45f1e48300724fb8735f20e1eb080a',
-      'format' : 'iframe',
-      'height' : 250,
-      'width' : 300,
-      'params' : {}
+      'key': '1c45f1e48300724fb8735f20e1eb080a',
+      'format': 'iframe',
+      'height': 250,
+      'width': 300,
+      'params': {}
     };
 
     const sInvoke = document.createElement('script');
     sInvoke.type = 'text/javascript';
-    sInvoke.src = 'https://biomanos.org/22/1c45f1e48300724fb8735f20e1eb080a';
+    sInvoke.setAttribute('data-cfasync', 'false');
+    sInvoke.src = 'https://carwheelcn.com/22/1c45f1e48300724fb8735f20e1eb080a';
 
     bannerBox.appendChild(sInvoke);
     wrapper.appendChild(bannerBox);

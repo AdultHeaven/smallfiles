@@ -2,215 +2,62 @@
 const nextConfig = {
   compress: true,
   async headers() {
-    return [
-      // 1. Permanent Vercel Edge CDN caching for public static marketing and info pages
+    const permanentCdnHeaders = [
       {
-        source: '/',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
+        key: 'Cache-Control',
+        value: 'public, max-age=86400, s-maxage=31536000, stale-while-revalidate=86400',
       },
       {
-        source: '/features',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
+        key: 'Cloudflare-CDN-Cache-Control',
+        value: 'max-age=31536000, stale-while-revalidate=86400',
       },
       {
-        source: '/pricing',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
+        key: 'CDN-Cache-Control',
+        value: 'max-age=31536000, stale-while-revalidate=86400',
       },
       {
-        source: '/security',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
+        key: 'Vercel-CDN-Cache-Control',
+        value: 'max-age=31536000, stale-while-revalidate=86400',
       },
-      {
-        source: '/status',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
-      },
-      {
-        source: '/contact',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
-      },
-      {
-        source: '/terms',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
-      },
-      {
-        source: '/privacy',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
-      },
-      {
-        source: '/dmca',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
-      },
+    ];
 
-      // 2. Permanent Edge caching for public file preview pages (/f/:code and /download/:id)
+    const staticRoutes = [
+      '/',
+      '/features',
+      '/pricing',
+      '/security',
+      '/status',
+      '/contact',
+      '/terms',
+      '/privacy',
+      '/dmca',
+    ];
+
+    return [
+      // 1. Permanent Vercel + Cloudflare Edge CDN caching for public marketing and info pages
+      ...staticRoutes.map((source) => ({
+        source,
+        headers: permanentCdnHeaders,
+      })),
+
+      // 2. Permanent Edge caching for public file preview pages (/f/:code, /download/:id, /file/:id)
       {
         source: '/f/:code*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
+        headers: permanentCdnHeaders,
       },
       {
         source: '/download/:id*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
+        headers: permanentCdnHeaders,
+      },
+      {
+        source: '/file/:id*',
+        headers: permanentCdnHeaders,
       },
 
       // 3. Permanent Edge caching for public media embeds (/e/:path*)
       {
         source: '/e/:id*',
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=0, s-maxage=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'Vercel-CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-          {
-            key: 'CDN-Cache-Control',
-            value: 'max-age=31536000, stale-while-revalidate=86400',
-          },
-        ],
+        headers: permanentCdnHeaders,
       },
 
       // 4. Static assets caching (favicon, og-image, static icons)
@@ -221,6 +68,10 @@ const nextConfig = {
             key: 'Cache-Control',
             value: 'public, max-age=31536000, immutable',
           },
+          {
+            key: 'Cloudflare-CDN-Cache-Control',
+            value: 'max-age=31536000',
+          },
         ],
       },
       {
@@ -230,10 +81,25 @@ const nextConfig = {
             key: 'Cache-Control',
             value: 'public, max-age=31536000, immutable',
           },
+          {
+            key: 'Cloudflare-CDN-Cache-Control',
+            value: 'max-age=31536000',
+          },
         ],
       },
 
-      // 5. User-specific and mutation routes: STRICTLY NO-STORE (never cached by CDN)
+      // 5. Short download cache to prevent multi-connection download managers (IDM/aria2) from hammering serverless functions
+      {
+        source: '/api/files/download/:id*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'private, max-age=60',
+          },
+        ],
+      },
+
+      // 6. User-specific and mutation routes: STRICTLY NO-STORE (never cached by CDN)
       {
         source: '/dashboard/:path*',
         headers: [
@@ -243,6 +109,10 @@ const nextConfig = {
           },
           {
             key: 'CDN-Cache-Control',
+            value: 'no-store',
+          },
+          {
+            key: 'Cloudflare-CDN-Cache-Control',
             value: 'no-store',
           },
           {
@@ -260,6 +130,10 @@ const nextConfig = {
           },
           {
             key: 'CDN-Cache-Control',
+            value: 'no-store',
+          },
+          {
+            key: 'Cloudflare-CDN-Cache-Control',
             value: 'no-store',
           },
           {
